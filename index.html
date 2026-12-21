@@ -843,7 +843,8 @@ function newState(diffKey,countryId,keepCustom=true){
   const carriedOrgs=keepCustom?(state?.orgs||[]).filter(o=>!defaultOrgIds.has(o.id)).map(o=>({...o})):[];
   const carriedSystems=keepCustom?(state?.customSystems||[]).map(t=>({...t,crew:{...t.crew}})):[];
   const s = {
-    month:0, speed:0, diffKey:diffKey||'normal', countryId:countryId||'br',
+    /* A pausa é uma preferência de sessão, não deve congelar um jogo novo. */
+    month:0, speed:1, diffKey:diffKey||'normal', countryId:countryId||'br',
     nerd:true, theme:'dark',
     gdp:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).gdp, debt:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).debt, treasury:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).treasury, infl:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).infl,
     alpha:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).alpha, eff:0.85, orgs:[...DEFAULT_ORGS.map(o=>({...o})),...carriedOrgs], customSystems:carriedSystems,
@@ -1273,6 +1274,8 @@ function saveGame(silent){
   catch(e){ if(!silent) toast('alert','Erro ao salvar','Armazenamento local indisponível.'); }
 }
 function ensureCommandState(s){
+  /* Saves preservam o estado da simulação, mas não uma pausa de sessão antiga. */
+  s.speed=1;
   const current=(s.personnel?.P?.cur||0)+(s.personnel?.Sg?.cur||0)+(s.personnel?.Of?.cur||0);
   s.bases=Object.fromEntries(DEFENSE_REGIONS.map(r=>[r.id,Math.max(0,Math.min(8,Math.floor(Number(s.bases?.[r.id]??1)||0)))]));
   s.deployments=Object.fromEntries(DEFENSE_REGIONS.map(r=>[r.id,Math.max(0,Math.round(Number(s.deployments?.[r.id]??current/DEFENSE_REGIONS.length)||0))]));
