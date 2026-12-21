@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>MinDefesa Sim — Simulador de Ministério da Defesa</title>
 <style>
 /* ============ MinDefesa Sim — shell estilo macOS ============ */
@@ -69,10 +70,13 @@ body{
 #menubar .mb-logo{display:flex;align-items:center;padding:0 9px;height:27px;border-radius:6px}
 #menubar .mb-item{padding:3px 10px;height:23px;display:flex;align-items:center;border-radius:6px;white-space:nowrap}
 #menubar .mb-item.active,#menubar .mb-item:hover{background:rgba(255,255,255,.16)}
+[data-theme="light"] #menubar .mb-item.active,[data-theme="light"] #menubar .mb-item:hover{background:rgba(0,0,0,.12)}
 #menubar .mb-right{margin-left:auto;display:flex;align-items:center;gap:4px}
 #menubar .mb-stat{display:flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;font-size:12px;color:var(--text-dim);white-space:nowrap}
 #menubar .mb-stat b{color:var(--text);font-weight:600}
+#menubar .mb-stat button{border:none;background:transparent;color:inherit;font:inherit;padding:0}
 .mb-simtag{display:flex;align-items:center;gap:6px;margin-left:6px;padding:3px 8px;border-radius:6px;background:rgba(48,209,88,.1);font:9px var(--mono);letter-spacing:.08em;color:#90edb0;white-space:nowrap}
+[data-theme="light"] .mb-simtag{background:rgba(48,209,88,.16);color:#1d7a2e}
 .mb-simtag:before{content:"";width:6px;height:6px;border-radius:50%;background:#30d158;box-shadow:0 0 8px #30d158}
 .desk-brief{position:absolute;right:30px;bottom:95px;z-index:1;text-align:right;color:rgba(240,246,255,.72);pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .desk-brief strong{display:block;font-size:16px;letter-spacing:.18em;font-weight:650}.desk-brief span{display:block;margin-top:5px;font:9px var(--mono);letter-spacing:.11em;color:rgba(222,235,246,.48)}
@@ -94,10 +98,12 @@ body{
   display:flex;align-items:flex-end;gap:7px;padding:7px 11px;border-radius:24px;
   background:var(--dock-bg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
   border:1px solid var(--hairline-strong);box-shadow:0 14px 40px rgba(0,0,0,.45);
-  max-width:calc(100vw - 24px);overflow-x:auto;overflow-y:visible;
+  max-width:calc(100vw - 24px);
+  overflow:visible; /* overflow-x:auto + overflow-y:visible computa como auto/clip e cortava os tooltips */
 }
 #dock::-webkit-scrollbar{display:none}
 .dock-app{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 0 auto;cursor:default}
+@media (max-width:640px){ #dock{gap:4px;padding:6px 8px} .dock-app:hover .dock-icon{transform:none} .dock-app + .dock-app:hover .dock-icon{margin-left:0} .dock-app:has(+ .dock-app:hover) .dock-icon{margin-right:0} }
 .dock-icon{
   width:46px;height:46px;border-radius:12.5px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(160deg,var(--di1),var(--di2));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.35);
@@ -127,16 +133,16 @@ body{
 .window.minimized{display:none}
 .win-titlebar{
   height:44px;flex:0 0 44px;display:flex;align-items:center;gap:10px;padding:0 14px;
-  border-bottom:1px solid var(--hairline);cursor:default;flex-wrap:nowrap;
+  border-bottom:1px solid var(--hairline);cursor:default;flex-wrap:nowrap;touch-action:none;
 }
 .traffic{display:flex;gap:8px;flex:0 0 auto}
-.tl{width:12px;height:12px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+.tl{width:12px;height:12px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;border:none;padding:0}
 .tl svg{width:8px;height:8px;opacity:0;stroke:rgba(0,0,0,.55);stroke-width:1.6}
 .traffic:hover .tl svg{opacity:1}
 .tl-close{background:#ff5f57;border:.5px solid rgba(0,0,0,.15)}
 .tl-min{background:#febc2e;border:.5px solid rgba(0,0,0,.15)}
 .tl-zoom{background:#28c840;border:.5px solid rgba(0,0,0,.15)}
-.window:not(.focused) .tl{background:#5a5a5e;border-color:transparent}
+.window:not(.focused) .tl{background:#5a5a5e}
 .win-title{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:center}
 .win-titlebar .title-spacer{width:56px;flex:0 0 auto}
 .win-body{flex:1;display:flex;overflow:hidden;min-height:0}
@@ -218,8 +224,9 @@ select option{background:#2a2a30;color:#eee}
 @keyframes toastOut{to{transform:translateX(120%) scale(.95);opacity:0}}
 .toast .t-icon{width:34px;height:34px;border-radius:9px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:#fff}
 .toast .t-icon svg{width:19px;height:19px}
+.toast .t-copy{min-width:0}
 .toast .t-title{font-weight:600;font-size:13px}
-.toast .t-body{font-size:12px;color:var(--text-dim);margin-top:2px;line-height:1.35}
+.toast .t-body{font-size:12px;color:var(--text-dim);margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
 .toast .t-time{position:absolute;top:8px;right:10px;font-size:10px;color:var(--text-faint)}
 /* ---------- genéricos de painel ---------- */
 .h1{font-size:19px;font-weight:700;letter-spacing:-.01em}
@@ -231,7 +238,7 @@ select option{background:#2a2a30;color:#eee}
 .formula{
   font-family:var(--mono);font-size:10.5px;color:var(--accent-2);background:rgba(100,210,255,.08);
   border:1px solid rgba(100,210,255,.18);border-radius:6px;padding:3px 7px;display:inline-block;margin-top:5px;line-height:1.5;
-  user-select:text;
+  user-select:text;overflow-x:auto;white-space:nowrap;max-width:100%;
 }
 [data-theme="light"] .formula{color:#0a6cc0;background:rgba(10,132,255,.07);border-color:rgba(10,132,255,.2)}
 .pos{color:var(--green)} .neg{color:var(--red)} .warn{color:var(--yellow)}
@@ -274,7 +281,7 @@ select option{background:#2a2a30;color:#eee}
 .kpi .k-lbl{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:5px}
 .kpi .k-lbl svg{width:12px;height:12px;color:var(--accent)}
 .kpi .k-val{font-size:20px;font-weight:700;font-family:var(--mono);letter-spacing:-.02em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .k-sub{font-size:10.5px;color:var(--text-dim);margin-top:2px;display:flex;align-items:center;gap:4px}
+.kpi .k-sub{font-size:10.5px;color:var(--text-dim);margin-top:2px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .kpi canvas.spark{width:100%;height:26px;margin-top:6px}
 /* tabelas */
 table.tbl{width:100%;border-collapse:collapse;font-size:12px}
@@ -285,7 +292,7 @@ table.tbl th{
 table.tbl td{padding:6px 8px;border-bottom:1px solid var(--hairline);vertical-align:middle;white-space:nowrap}
 table.tbl tr:hover td{background:var(--card-hover)}
 table.tbl td.num,table.tbl th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
-table.tbl .tbl-scroll{overflow-x:auto}
+.tbl-scroll{overflow-x:auto}
 .branch-tag{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .readiness-cell{display:flex;align-items:center;gap:7px;min-width:110px}
 .readiness-cell .progress{flex:1}
@@ -303,7 +310,7 @@ table.tbl .tbl-scroll{overflow-x:auto}
 .log-item .lg-date{font-family:var(--mono);font-size:10.5px;color:var(--text-faint);flex:0 0 74px;padding-top:2px}
 .log-item .lg-body{flex:1;min-width:0}
 .log-item .lg-title{font-size:12.5px;font-weight:600}
-.log-item .lg-text{font-size:11.5px;color:var(--text-dim);line-height:1.4;margin-top:1px}
+.log-item .lg-text{font-size:11.5px;color:var(--text-dim);line-height:1.4;margin-top:1px;overflow-wrap:anywhere}
 .log-item .lg-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:5px}
 /* planilha */
 .sheet{border:1px solid var(--hairline-strong);border-radius:10px;overflow:hidden;background:rgba(0,0,0,.18)}
@@ -311,6 +318,7 @@ table.tbl .tbl-scroll{overflow-x:auto}
 .sheet-scroll{overflow-x:auto}
 .sheet table{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .sheet th{background:rgba(120,120,128,.14);font-size:10.5px;color:var(--text-dim);font-weight:600;padding:7px 10px;border-bottom:1px solid var(--hairline-strong);border-right:1px solid var(--hairline);text-align:right;position:sticky;top:0}
+[data-theme="light"] .sheet th{background:rgba(0,0,0,.05)}
 .sheet th:first-child{text-align:left}
 .sheet td{padding:6px 10px;border-bottom:1px solid var(--hairline);border-right:1px solid var(--hairline);text-align:right}
 .sheet td:first-child{text-align:left;font-family:inherit;white-space:nowrap}
@@ -333,6 +341,7 @@ table.tbl .tbl-scroll{overflow-x:auto}
 .monte-stat{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
 .priority-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .priority{min-width:0;padding:9px 10px;border:1px solid var(--hairline);border-radius:8px;background:rgba(0,0,0,.1)}
+[data-theme="light"] .priority{background:rgba(255,255,255,.45)}
 .priority .p-head{display:flex;justify-content:space-between;gap:7px;font-size:11px;color:var(--text-dim)}
 .priority .p-value{font:600 13px var(--mono);color:var(--text);white-space:nowrap}
 .priority .progress{margin-top:7px}
@@ -349,10 +358,11 @@ table.tbl .tbl-scroll{overflow-x:auto}
 .manual li{margin:3px 0}
 .manual code{font-family:var(--mono);font-size:11.5px;background:rgba(100,210,255,.1);padding:1px 5px;border-radius:4px;color:var(--accent-2)}
 .manual .mformula{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.25);border-left:3px solid var(--accent);padding:8px 12px;border-radius:6px;margin:8px 0;color:var(--text);overflow-x:auto;white-space:pre}
+[data-theme="light"] .manual .mformula{background:rgba(0,0,0,.06)}
 /* modal / game over */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 .modal-overlay.open{display:flex}
-.modal{width:420px;max-width:calc(100vw - 40px);border-radius:14px;background:var(--window-solid);border:1px solid var(--hairline-strong);box-shadow:var(--shadow-win);padding:22px;text-align:center;animation:modalIn .25s cubic-bezier(.2,.9,.3,1.2)}
+.modal{width:420px;max-width:calc(100vw - 40px);max-height:calc(100vh - 40px);overflow-y:auto;border-radius:14px;background:var(--window-solid);border:1px solid var(--hairline-strong);box-shadow:var(--shadow-win);padding:22px;text-align:center;animation:modalIn .25s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes modalIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 .modal .m-icon{width:56px;height:56px;border-radius:14px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#fff}
 .modal .m-icon svg{width:30px;height:30px}
@@ -429,10 +439,10 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 }
 .ops-layout{display:grid;grid-template-columns:minmax(280px,1.12fr) minmax(290px,.88fr);gap:14px;align-items:start}
 .ops-map{position:relative;overflow:hidden;border:1px solid var(--hairline-strong);border-radius:12px;background:radial-gradient(ellipse at 50% 45%,rgba(19,82,96,.48),rgba(8,20,30,.98) 72%);padding:10px;min-width:0}
-.ops-map:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;background-image:linear-gradient(rgba(80,180,190,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(80,180,190,.11) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
+.ops-map:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;background-image:linear-gradient(rgba(80,180,190,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(80,180,190,.11) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
 .ops-map svg{display:block;position:relative;z-index:3;width:100%;height:auto;max-height:600px;overflow:visible}
 .map-radar{position:absolute;z-index:2;pointer-events:none;inset:10% 8%;border-radius:50%;opacity:0;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(68,244,220,.015) 315deg,rgba(68,244,220,.3) 359deg,transparent 360deg);filter:blur(1px);transition:opacity .5s;animation:mapSweep 8s linear infinite}
-.map-cinema-head{display:none;position:relative;z-index:4;justify-content:space-between;align-items:center;gap:12px;padding:7px 9px;margin:-2px -2px 5px;border-bottom:1px solid rgba(115,235,223,.24);font:9px var(--mono);letter-spacing:.1em;color:#a7c8ca}
+.map-cinema-head{display:none;position:relative;z-index:4;justify-content:space-between;align-items:center;gap:12px;padding:7px 9px;margin:-2px -2px 5px;border-bottom:1px solid rgba(115,235,223,.24);font:9px var(--mono);letter-spacing:.1em;color:#a7c8ca;flex-wrap:wrap}
 .map-cinema-head b{color:#e8fbf5;font-weight:600}.map-cinema-right{display:flex;gap:14px;align-items:center;white-space:nowrap}.map-live{display:inline-flex;align-items:center;gap:6px;color:#8af5bd}.map-live:before{content:"";width:6px;height:6px;border-radius:50%;background:#53ef9b;box-shadow:0 0 10px #53ef9b;animation:livePulse 1.8s ease-in-out infinite}
 @keyframes mapSweep{to{transform:rotate(360deg)}}@keyframes livePulse{50%{opacity:.42;box-shadow:0 0 2px #53ef9b}}
 .map-state{fill:rgba(58,116,131,.36);stroke:rgba(137,208,209,.48);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .16s,stroke .16s}
@@ -487,13 +497,12 @@ body.cinema-mode .window[data-app="mindefesa"] .win-footer{background:rgba(3,11,
   <div id="menubar"></div>
   <div id="windows-root"></div>
   <div id="desk-icons"></div>
-  <div class="desk-brief"><strong>MINISTÉRIO DA DEFESA</strong><span>ESTADO-MAIOR CONJUNTO · ESTAÇÃO DE COMANDO</span><span>AMBIENTE DE SIMULAÇÃO</span></div>
+  <div class="desk-brief" aria-hidden="true"><strong>MINISTÉRIO DA DEFESA</strong><span>ESTADO-MAIOR CONJUNTO · ESTAÇÃO DE COMANDO</span><span>AMBIENTE DE SIMULAÇÃO</span></div>
 </div>
 <div id="dock"></div>
 <div id="dropdown-root"></div>
 <div id="toasts"></div>
 <div id="modal-overlay"></div>
-
 <script src="mapa-brasil.js"></script>
 <script>
 /* ================= MinDefesa Sim — dados do jogo ================= */
@@ -633,7 +642,7 @@ const REAL_SYSTEMS = [
  ['f35','F-35A squadron','AE','air',9800,36,710,70,74],['typhoon','Eurofighter Typhoon squadron','AE','air',7600,34,620,68,69],['rafale','Rafale squadron','AE','air',7200,32,580,62,66],['gripen','Gripen E squadron','AE','air',4900,27,390,48,58],['f16v','F-16V squadron','AE','air',4400,25,360,48,55],['c130j','C-130J squadron','AE','air',2300,17,190,46,23],['a400m','A400M squadron','AE','air',3900,23,310,54,28],['chinook','CH-47F helicopter group','AE','air',1750,16,160,42,20],['aw139','AW139M SAR flight','GC','air',680,11,58,18,11],['e7','E-7 Wedgetail unit','AE','air',3700,22,270,24,29],['globaleye','GlobalEye AEW unit','AE','air',3200,20,220,20,27],['mq9','MQ-9B SkyGuardian unit','AE','air',1700,14,120,18,25],['heron','Heron TP unit','AE','air',1250,12,88,14,19],['iris_t_sar','Airbus H145M SAR unit','AE','air',430,9,35,18,8],
  ['switchblade','Switchblade 600 company','GN','land',95,3,14,4,6],['blackhornet','Black Hornet micro-UAS platoon','GF','land',28,2,4,2,2],['waveglider','Wave Glider USV squadron','GC','sea',120,5,12,3,5],['seagull','Seagull USV unit','GC','sea',190,6,18,4,7],['orca','Orca XLUUV squadron','MA','sea',650,12,58,8,16],['remus','REMUS 600 UUV unit','MA','sea',85,4,8,2,4],['tHeMIS','THeMIS UGV company','GN','land',140,5,18,6,6],['milrem','Type-X RCV unit','GN','land',420,8,42,10,12],['ghost','Ghost Shark UUV unit','MA','sea',520,11,45,8,14],['switchblade_air','Lancet-class loitering UAV unit','AE','air',90,3,12,4,7],['bayraktar','Bayraktar TB2 squadron','AE','air',480,8,42,12,15],['aktar','Akinci UCAV squadron','AE','air',880,11,75,18,23],['fire_scout','MQ-8C Fire Scout unit','MA','air',780,10,64,12,16],['scan_eagle','ScanEagle maritime UAS unit','GC','air',165,5,14,5,7],
  ['border_sensors','Border sensor and patrol network','GF','cyber',360,7,34,28,8],['mobile_border','Mobile border response battalion','GF','land',290,6,42,34,9],['national_guard','National Guard brigade','GN','land',480,8,76,950,12],['royal_guard','Ceremonial and royal protection regiment','GR','land',210,6,34,520,5],['internal_response','Domestic crisis response unit','BSI','land',260,7,44,420,8],['intel_center','External intelligence service center','ANI','cyber',520,9,56,310,12],['anti_corruption','Anti-corruption investigations directorate','ACC','cyber',180,6,28,240,4],['cyber_soc','National cyber security operations center','BSI','cyber',620,9,72,180,14],['sigint','Signals intelligence collection system','ANI','space',950,14,76,95,19],['satcom','Secure government satellite network','CC','space',1500,20,105,130,22],
- 
+
  ['challenger3','Challenger 3 tank squadron','EX','land',2800,15,350,64,50],['k2','K2 Black Panther battalion','EX','land',2500,13,295,58,45],['puma_ifv','Puma IFV battalion','EX','land',1350,11,160,42,27],['marder','Marder 1A3 company','EX','land',490,7,58,22,15],['stryker','Stryker DVH brigade set','EX','land',1450,10,170,55,24],['vbci','VBCI infantry regiment','EX','land',1250,10,145,48,22],['jltv','JLTV tactical vehicle battalion','GN','land',390,6,46,36,10],['pzh2000','PzH 2000 artillery battery','EX','land',1180,10,125,22,21],['m109a7','M109A7 Paladin battalion','EX','land',980,9,105,25,19],['m270','M270A2 MLRS battery','EX','land',1120,9,126,18,23],['k239','K239 Chunmoo battery','EX','land',1050,9,112,20,22],['samp_t','SAMP/T NG air-defense group','EX','land',1880,13,195,34,29],['davids_sling','David’s Sling battery','EX','land',1650,12,168,28,27],['thaad','THAAD battery','EX','land',4100,18,420,65,39],['m_shorad','M-SHORAD battalion','EX','land',790,8,82,26,16],
  ['qe_carrier','Queen Elizabeth-class carrier group','MA','sea',24500,54,1800,1600,93],['cdg_carrier','Charles de Gaulle carrier group','MA','sea',21000,48,1550,1450,87],['america_lha','America-class amphibious assault ship','MA','sea',17000,42,1150,1100,68],['san_antonio','San Antonio-class LPD','MA','sea',8500,32,610,720,40],['arleigh_burke','Arleigh Burke-class destroyer','MA','sea',9200,34,650,300,55],['sachsen','Sachsen-class air-defense frigate','MA','sea',4900,28,320,210,42],['de_zeven','De Zeven Provinciën-class frigate','MA','sea',4400,26,295,190,39],['visby','Visby-class corvette','MA','sea',1150,18,76,45,20],['gowind','Gowind 2500 corvette','MA','sea',1250,18,82,70,19],['astute','Astute-class submarine','MA','sea',10500,42,700,98,63],['a26','Blekinge-class A26 submarine','MA','sea',4700,31,280,55,40],['type214','Type 214 submarine','MA','sea',3900,29,240,52,36],['collins','Collins-class submarine','MA','sea',5200,34,350,58,42],['soryu','Sōryū-class submarine','MA','sea',4800,32,315,62,41],['sea_hunter','Sea Hunter USV squadron','GC','sea',340,8,28,8,11],['protector_usv','Protector USV flotilla','GC','sea',180,6,16,12,7],
  ['f15ex','F-15EX Eagle II squadron','AE','air',7200,31,590,65,70],['f22','F-22 Raptor squadron','AE','air',11200,38,780,70,83],['b2','B-2 Spirit wing','AE','air',36000,60,2100,180,95],['b21','B-21 Raider wing','AE','air',30000,54,1750,160,92],['b52','B-52H Stratofortress wing','AE','air',6800,32,610,120,66],['j20','Chengdu J-20 squadron','AE','air',8900,34,650,70,78],['j10c','J-10C squadron','AE','air',3900,24,330,48,50],['su35','Su-35S squadron','AE','air',5600,29,480,58,60],['fa50','FA-50 light combat squadron','AE','air',3100,22,270,44,40],['m346','M-346 trainer squadron','AE','air',1250,14,120,35,18],['c17','C-17A Globemaster III squadron','AE','air',4300,25,350,50,32],['c295','C-295 transport squadron','AE','air',1050,13,95,38,18],['kc390','KC-390 Millennium squadron','AE','air',2100,17,180,45,25],['kc46','KC-46A Pegasus squadron','AE','air',3900,23,320,48,30],['h225m','H225M helicopter group','AE','air',1480,15,140,40,19],['apache','AH-64E Apache battalion','AE','air',3200,22,285,54,37],['v22','MV-22B Osprey squadron','AE','air',4100,25,340,58,38],['c27j','C-27J Spartan squadron','AE','air',1150,14,105,36,18],
@@ -745,7 +754,7 @@ const NF1 = new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1,minimumFracti
 const NF2 = new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2,minimumFractionDigits:2});
 /* valores monetários em R$ milhões */
 function searchNorm(v){return String(v??'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-function escapeHTML(v){ return String(v??'').replace(/[&<>\"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c])); }
+function escapeHTML(v){ return String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtMi(v, forceSign){
   const a = Math.abs(v); let s;
   if(a >= 1e6) s = NF2.format(a/1e6)+' tri';
@@ -759,6 +768,53 @@ function fmtPct(v, d){ return (d===0? NF0 : NF1).format(v)+'%' }
 function fmtNum(v){ return NF0.format(Math.round(v)) }
 function fmtPts(v){ return NF0.format(Math.round(v))+' pts' }
 function gameDate(monthIndex){ const y = START_YEAR + Math.floor(monthIndex/12); const m = monthIndex%12; return MONTHS_PT[m]+'/'+y }
+
+</script>
+<script>
+/* MinDefesa Sim — mapa do Brasil (malha estadual simplificada, viewBox 0 0 640 660).
+   Contornos simplificados para fins de simulação; não é a malha oficial IBGE. */
+(function(global){ if(global.MINDEFESA_MAP) return; /* externo carregou: mantém */
+"use strict";
+/* states: {id:UF, name, region: N|NE|CO|SE|S, d: path} — região de defesa do cenário. */
+var states=[
+ {id:'AC',name:'Acre',region:'N',d:'M96 358 L118 344 L142 352 L158 348 L172 356 L176 372 L168 388 L152 396 L138 392 L126 402 L108 398 L98 384 Z'},
+ {id:'AM',name:'Amazonas',region:'N',d:'M108 96 L146 78 L190 84 L226 70 L262 92 L286 86 L302 108 L296 140 L282 164 L288 196 L272 224 L282 252 L262 274 L236 268 L218 286 L196 282 L184 300 L162 306 L146 292 L138 268 L118 260 L104 236 L96 204 L108 176 L100 148 L104 120 Z'},
+ {id:'RR',name:'Roraima',region:'N',d:'M232 42 L262 30 L286 38 L296 60 L288 82 L262 88 L240 78 Z'},
+ {id:'PA',name:'Pará',region:'N',d:'M242 106 L286 98 L318 108 L344 102 L366 118 L372 146 L360 170 L366 196 L344 216 L318 214 L296 226 L272 218 L262 196 L268 168 L258 142 L246 126 Z'},
+ {id:'AP',name:'Amapá',region:'N',d:'M360 78 L386 74 L398 96 L390 122 L368 128 L356 108 Z'},
+ {id:'TO',name:'Tocantins',region:'N',d:'M308 232 L330 224 L348 236 L352 262 L344 286 L330 306 L310 300 L302 278 L306 254 Z'},
+ {id:'MA',name:'Maranhão',region:'NE',d:'M312 150 L344 142 L372 154 L384 176 L372 198 L382 222 L360 232 L338 222 L322 206 L318 178 Z'},
+ {id:'PI',name:'Piauí',region:'NE',d:'M376 210 L398 202 L416 220 L418 248 L406 272 L384 276 L372 256 L368 230 Z'},
+ {id:'CE',name:'Ceará',region:'NE',d:'M414 176 L440 172 L460 184 L462 210 L448 228 L424 226 L412 208 Z'},
+ {id:'RN',name:'Rio Grande do Norte',region:'NE',d:'M466 196 L488 194 L494 214 L480 228 L464 222 Z'},
+ {id:'PB',name:'Paraíba',region:'NE',d:'M466 232 L488 228 L490 248 L474 256 L462 248 Z'},
+ {id:'PE',name:'Pernambuco',region:'NE',d:'M428 240 L462 236 L466 258 L448 274 L424 266 L416 252 Z'},
+ {id:'AL',name:'Alagoas',region:'NE',d:'M470 262 L486 262 L484 280 L470 282 Z'},
+ {id:'SE',name:'Sergipe',region:'NE',d:'M472 288 L488 286 L486 302 L472 300 Z'},
+ {id:'BA',name:'Bahia',region:'NE',d:'M404 246 L436 242 L460 254 L470 276 L486 282 L482 306 L460 318 L446 340 L420 336 L404 318 L392 296 L396 268 Z'},
+ {id:'MT',name:'Mato Grosso',region:'CO',d:'M236 286 L270 276 L298 284 L318 274 L336 286 L342 312 L332 336 L344 360 L336 384 L314 392 L292 384 L268 388 L252 372 L256 348 L244 326 L248 306 Z'},
+ {id:'GO',name:'Goiás',region:'CO',d:'M316 330 L340 320 L360 330 L366 352 L356 374 L334 378 L316 366 L308 348 Z'},
+ {id:'DF',name:'Distrito Federal',region:'CO',d:'M342 352 L354 350 L356 362 L344 364 Z'},
+ {id:'MS',name:'Mato Grosso do Sul',region:'CO',d:'M336 384 L360 378 L378 388 L382 410 L366 426 L344 420 L334 402 Z'},
+ {id:'MG',name:'Minas Gerais',region:'SE',d:'M412 318 L442 314 L462 326 L468 350 L456 372 L436 380 L414 372 L402 350 L404 332 Z'},
+ {id:'SP',name:'São Paulo',region:'SE',d:'M414 384 L444 380 L458 394 L452 416 L428 424 L410 410 L408 396 Z'},
+ {id:'RJ',name:'Rio de Janeiro',region:'SE',d:'M456 384 L472 380 L476 398 L462 404 L452 396 Z'},
+ {id:'ES',name:'Espírito Santo',region:'SE',d:'M470 350 L484 356 L480 376 L466 372 Z'},
+ {id:'PR',name:'Paraná',region:'S',d:'M410 428 L436 424 L444 444 L434 466 L410 470 L398 450 Z'},
+ {id:'SC',name:'Santa Catarina',region:'S',d:'M404 472 L428 470 L434 488 L422 504 L402 496 Z'},
+ {id:'RS',name:'Rio Grande do Sul',region:'S',d:'M396 506 L424 500 L442 512 L438 536 L418 548 L396 540 L386 522 Z'},
+];
+/* coordenadas das capitais regionais (x,y no viewBox) — onde ficam os marcadores de base. */
+var capitals={
+ N:[214,140],   /* Manaus */
+ NE:[448,262],  /* Recife */
+ CO:[338,362],  /* Brasília */
+ SE:[460,398],  /* Rio de Janeiro */
+ S:[420,522],   /* Porto Alegre */
+};
+global.MINDEFESA_MAP={width:640,height:660,states:states,capitals:capitals};
+})(typeof window!=='undefined'?window:this);
+
 
 </script>
 <script>
@@ -785,8 +841,8 @@ const COUNTRY_PRESETS = {
   pt:{name:'Portugal',flag:'🇵🇹',gdp:1600000,debt:1200000,treasury:9000,alpha:2.10,infl:2.5,currency:'EUR*',basis:'NATO estima 2,10% do PIB em defesa em 2026; valores convertidos para R$ equivalentes.'},
   cz:{name:'Chéquia',flag:'🇨🇿',gdp:1900000,debt:1100000,treasury:9500,alpha:2.01,infl:3.0,currency:'CZK*',basis:'NATO estima 2,01% do PIB em defesa em 2026; valores convertidos para R$ equivalentes.'},
   fr:{name:'França',flag:'🇫🇷',gdp:20500000,debt:19000000,treasury:65000,alpha:2.22,infl:2.0,currency:'EUR*',basis:'NATO estima 2,22% do PIB em defesa em 2026; PIB e caixa são calibrados para o jogo.'},
-  de:{name:'Alemanha',flag:'🇩🇪',gdp:30000000,debt:21000000,treasury:100000,alpha:2.69,infl:2.2,currency:'EUR*',basis:'NATO estima 2,69% do PIB em defesa em 2026; valores convertidos para R$ equivalentes.'},
-  ca:{name:'Canadá',flag:'🇨🇦',gdp:14000000,debt:15000000,treasury:45000,alpha:2.13,infl:2.1,currency:'CAD*',basis:'NATO estima 2,13% do PIB em defesa em 2026; valores convertidos para R$ equivalentes.'},
+  de:{name:'Alemanha',flag:'🇩🇪',gdp:30000000,debt:21000000,treasury:100000,alpha:2.69,infl:2.2,currency:'EUR*',basis:'NATO estima 2,69% do PIB em defesa em 2026; PIB e caixa são calibrados para o jogo.'},
+  ca:{name:'Canadá',flag:'🇨🇦',gdp:14000000,debt:15000000,treasury:45000,alpha:2.13,infl:2.1,currency:'CAD*',basis:'NATO estima 2,13% do PIB em defesa em 2026; PIB e caixa são calibrados para o jogo.'},
   ee:{name:'Estônia',flag:'🇪🇪',gdp:280000,debt:120000,treasury:3500,alpha:5.10,infl:4.0,currency:'EUR*',basis:'NATO estima 5,10% do PIB em defesa em 2026; valores convertidos para R$ equivalentes.'},
   lt:{name:'Lituânia',flag:'🇱🇹',gdp:510000,debt:240000,treasury:5000,alpha:5.33,infl:3.0,currency:'EUR*',basis:'NATO estima 5,33% do PIB em defesa em 2026; valores convertidos para R$ equivalentes.'},
   lv:{name:'Letônia',flag:'🇱🇻',gdp:260000,debt:100000,treasury:3000,alpha:4.92,infl:3.2,currency:'EUR*',basis:'NATO estima 4,92% do PIB em defesa em 2026; base econômica em R$ equivalentes.'},
@@ -843,6 +899,7 @@ const TRAINING_BY_ID=Object.fromEntries(SPECIAL_TRAINING.map(p=>[p.id,p]));
 /* ---------- criação de estado ---------- */
 function newState(diffKey,countryId,keepCustom=true){
   const d = DIFFICULTY[diffKey] || DIFFICULTY.normal;
+  const preset = COUNTRY_PRESETS[countryId] || COUNTRY_PRESETS.br;
   const defaultOrgIds=new Set(DEFAULT_ORGS.map(o=>o.id));
   const carriedOrgs=keepCustom?(state?.orgs||[]).filter(o=>!defaultOrgIds.has(o.id)).map(o=>({...o})):[];
   const carriedSystems=keepCustom?(state?.customSystems||[]).map(t=>({...t,crew:{...t.crew}})):[];
@@ -850,10 +907,10 @@ function newState(diffKey,countryId,keepCustom=true){
     /* A pausa é uma preferência de sessão, não deve congelar um jogo novo. */
     month:0, speed:1, diffKey:diffKey||'normal', countryId:countryId||'br',
     nerd:true, theme:'dark',
-    gdp:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).gdp, debt:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).debt, treasury:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).treasury, infl:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).infl,
-    alpha:(COUNTRY_PRESETS[countryId||'br']||COUNTRY_PRESETS.br).alpha, eff:0.85, orgs:[...DEFAULT_ORGS.map(o=>({...o})),...carriedOrgs], customSystems:carriedSystems,
+    gdp:preset.gdp, debt:preset.debt, treasury:preset.treasury, infl:preset.infl,
+    alpha:preset.alpha, eff:0.85, orgs:[...DEFAULT_ORGS.map(o=>({...o}))].concat(carriedOrgs), customSystems:carriedSystems,
     slid:{ manutencao:560, instrucao:250, rd:250, inteligencia:120, industria:300, auditoria:60, recrutamento:260 },
-    opsTempo:40, posture:35, raisePct:4.0,
+    opsTempo:40, posture:35, raisePct:4.0, salaryIdx:1,
     personnel:{
       P:{cur:300000,target:300000},
       Sg:{cur:70000,target:70000},
@@ -872,7 +929,7 @@ function newState(diffKey,countryId,keepCustom=true){
     approval:52, prestige:50, moraleMil:60, warPain:0,
     casualtiesTotal:0, warsWon:0, warsLost:0,
     modifiers:[], events:[], austerityFlag:false,
-    hist:{}, lastReport:null, gameOver:null,
+    hist:{}, lastReport:null, gameOver:null, lastWarWon:null,
   };
   INITIAL_FLEET.forEach(([type,count,r0])=>{
     for(let i=0;i<count;i++) s.fleet.push({ uid:'u'+(s.fleet.length+1), type, r:r0, active:true, region:DEFENSE_REGIONS[s.fleet.length%DEFENSE_REGIONS.length].id });
@@ -880,7 +937,7 @@ function newState(diffKey,countryId,keepCustom=true){
   state = s;
   syncOrgBranches();
   pushHist(s);
-  logEvent(s, 'sistema', 'Posse de comando', 'Você assumiu a gestão de '+(COUNTRY_PRESETS[s.countryId]?.name||'um país')+'. Os valores econômicos são cenário de referência editável.');
+  logEvent(s, 'sistema', 'Posse de comando', 'Você assumiu a gestão de '+escapeHTML(preset.name)+'. Os valores econômicos são cenário de referência editável.');
   return s;
 }
 function logEvent(s, type, title, text){
@@ -915,7 +972,8 @@ function syncRegionalDeployment(s=state){
   if(current>target&&current>0){const scale=target/current;DEFENSE_REGIONS.forEach(r=>{s.deployments[r.id]=Math.floor((Number(s.deployments[r.id])||0)*scale);});}
   current=DEFENSE_REGIONS.reduce((sum,r)=>sum+(Number(s.deployments[r.id])||0),0);
   let remaining=Math.max(0,target-current);
-  while(remaining>0){
+  let guard=0;
+  while(remaining>0 && guard++<20){
     const open=DEFENSE_REGIONS.filter(r=>(Number(s.deployments[r.id])||0)<baseCapacity(r.id,s));if(!open.length)break;
     const share=Math.max(1,Math.floor(remaining/open.length));let moved=0;
     for(const r of open){const room=baseCapacity(r.id,s)-(Number(s.deployments[r.id])||0);const add=Math.min(room,share,remaining);s.deployments[r.id]=(Number(s.deployments[r.id])||0)+add;remaining-=add;moved+=add;if(!remaining)break;}
@@ -1057,7 +1115,6 @@ function tick(){
   /* 4. reajuste salarial em janeiro */
   if(s.month%12===0){
     s.salaryIdx = (s.salaryIdx||1) * (1 + s.raisePct/100);
-    s.personnel.Pen.cur += 0; // pensões acompanham via salIdx
     logEvent(s, 'fiscal', 'Reajuste remuneratório anual', 'Salários e pensões foram reajustados em '+fmtPct(s.raisePct,1)+' (índice acumulado '+NF2.format(s.salaryIdx)+').');
   }
 
@@ -1118,13 +1175,13 @@ function tick(){
     - 0.6*Math.max(0, D.debtRatio-0.70);
   if(s.lastWarWon===1) dA += 0.5; else if(s.lastWarWon===0) dA -= 0.4;
   s.approval = Math.max(5, Math.min(95, s.approval + dA));
-  s.lastWarWon = s.lastWarWon===undefined ? null : undefined;
+  s.lastWarWon = null;
 
   /* 13. crise fiscal */
   if(D.debtRatio > 0.85 && !s.austerityFlag){
     s.austerityFlag = true; addModifier('budget_cut','Austeridade emergencial',18); s.approval -= 5;
     logEvent(s,'fiscal','Crise fiscal: austeridade emergencial','Dívida pública acima de 85% do PIB. O governo central impôs corte de 10% nas dotações por 18 meses.');
-    toast('alert','Crise fiscal','Austeridade imposto ao Ministério: −10% por 18 meses.');
+    toast('alert','Crise fiscal','Austeridade imposta ao Ministério: −10% por 18 meses.');
   }
   if(D.debtRatio < 0.75) s.austerityFlag = false;
 
@@ -1281,16 +1338,57 @@ function saveGame(silent){
 function ensureCommandState(s){
   /* Saves preservam o estado da simulação, mas não uma pausa de sessão antiga. */
   s.speed=1;
-  const current=(s.personnel?.P?.cur||0)+(s.personnel?.Sg?.cur||0)+(s.personnel?.Of?.cur||0);
+  s.nerd = s.nerd!==undefined ? s.nerd : true;
+  s.theme = s.theme==='light' ? 'light' : 'dark';
+  s.diffKey = DIFFICULTY[s.diffKey] ? s.diffKey : 'normal';
+  s.countryId = COUNTRY_PRESETS[s.countryId] ? s.countryId : 'br';
+  /* sanitização: NaN/null em campos numéricos corrompia o tick (cur=NaN → gráficos degenerados).
+     NaN serializa como null; campos ausentes em saves antigos também chegam undefined. */
+  const num = (v, def) => { const n = Number(v); return Number.isFinite(n) ? n : def; };
+  const clamp = (v, lo, hi, def) => Math.max(lo, Math.min(hi, num(v, def)));
+  s.month = Math.max(0, Math.round(num(s.month, 0)));
+  s.gdp = Math.max(1, num(s.gdp, 6100000));
+  s.treasury = Math.max(0, num(s.treasury, 4200));
+  s.debt = Math.max(0, num(s.debt, 310000));
+  s.alpha = Math.max(0.4, Math.min(6, num(s.alpha, 1.4)));
+  s.approval = clamp(s.approval, 5, 95, 52);
+  s.prestige = clamp(s.prestige, 0, 100, 50);
+  s.moraleMil = clamp(s.moraleMil, 10, 90, 60);
+  s.enemyT = Math.max(1, num(s.enemyT, 400));
+  s.industryCap = clamp(s.industryCap, 0, 100, 42);
+  s.warPain = num(s.warPain, 0);
+  s.warEconPenalty = num(s.warEconPenalty, 0);
+  s.casualtiesTotal = Math.max(0, Math.round(num(s.casualtiesTotal, 0)));
+  s.warsWon = Math.max(0, Math.round(num(s.warsWon, 0)));
+  s.warsLost = Math.max(0, Math.round(num(s.warsLost, 0)));
+  s.salaryIdx = num(s.salaryIdx, 1) > 0 ? num(s.salaryIdx, 1) : 1;
+  s.raisePct = clamp(s.raisePct, 0, 12, 4);
+  s.infl = num(s.infl, 4.2);
+  s.slid = Object.assign({manutencao:560,instrucao:250,rd:250,inteligencia:120,industria:300,auditoria:60,recrutamento:260}, s.slid||{});
+  Object.keys(s.slid).forEach(k=>{ s.slid[k] = Math.max(0, num(s.slid[k], {manutencao:560,instrucao:250,rd:250,inteligencia:120,industria:300,auditoria:60,recrutamento:260}[k]||0)); });
+  s.personnel = s.personnel||{};
+  for(const k of ['P','Sg','Of','Pen']){
+    const p = s.personnel[k] = s.personnel[k] || {cur:{P:300000,Sg:70000,Of:45000,Pen:110000}[k], target:{P:300000,Sg:70000,Of:45000,Pen:110000}[k]};
+    p.cur = Math.max(0, Math.round(num(p.cur, {P:300000,Sg:70000,Of:45000,Pen:110000}[k])));
+    p.target = Math.max(0, Math.round(num(p.target, p.cur)));
+  }
+  s.pipelines = Array.isArray(s.pipelines) ? s.pipelines.filter(b=>b && b.cat && s.personnel[b.cat]) : [];
+  s.posture = clamp(s.posture, 20, 70, 35);
+  s.opsTempo = clamp(s.opsTempo, 0, 100, 40);
+  s.eff = Math.max(0.7, Math.min(0.97, Number(s.eff)||0.85));
+  ['fleet','building','pipelines','techStarted','techDone','trainingStarted','trainingDone','modifiers','events','intelHist','orgs','customSystems'].forEach(k=>{
+    if(!Array.isArray(s[k])) s[k]=[];
+  });
   s.bases=Object.fromEntries(DEFENSE_REGIONS.map(r=>[r.id,Math.max(0,Math.min(8,Math.floor(Number(s.bases?.[r.id]??1)||0)))]));
+  const current=(s.personnel.P.cur||0)+(s.personnel.Sg.cur||0)+(s.personnel.Of.cur||0);
   s.deployments=Object.fromEntries(DEFENSE_REGIONS.map(r=>[r.id,Math.max(0,Math.round(Number(s.deployments?.[r.id]??current/DEFENSE_REGIONS.length)||0))]));
   if(!DEFENSE_REGIONS.some(r=>Number(s.deployments[r.id])>0)){
     let left=current;DEFENSE_REGIONS.forEach((r,i)=>{const n=i===DEFENSE_REGIONS.length-1?left:Math.floor(current/DEFENSE_REGIONS.length);s.deployments[r.id]=n;left-=n;});
   }
+  (s.fleet||[]).forEach((u,i)=>{u.r=Math.max(0.05,Math.min(0.98,Number(u.r)||0.3));if(!REGION_BY_ID[u.region])u.region=DEFENSE_REGIONS[i%DEFENSE_REGIONS.length].id;});
+  (s.building||[]).forEach(u=>{if(!REGION_BY_ID[u.region])u.region='CO';});
   s.trainingStarted=Array.isArray(s.trainingStarted)?s.trainingStarted:[];
   s.trainingDone=Array.isArray(s.trainingDone)?s.trainingDone:[];
-  (s.fleet||[]).forEach((u,i)=>{if(!REGION_BY_ID[u.region])u.region=DEFENSE_REGIONS[i%DEFENSE_REGIONS.length].id;});
-  (s.building||[]).forEach(u=>{if(!REGION_BY_ID[u.region])u.region='CO';});
   return s;
 }
 function syncOrgBranches(){(state?.orgs||[]).forEach(o=>{if(o.id&&!BRANCHES[o.id])BRANCHES[o.id]={name:o.name,color:o.color||'#64d2ff'};});(state?.customSystems||[]).forEach(t=>{if(t?.id){UNIT_BY_ID[t.id]=t;if(!UNIT_TYPES.some(x=>x.id===t.id))UNIT_TYPES.push(t);}});}
@@ -1356,22 +1454,40 @@ const Charts = (()=>{
     const sers = opt.series.filter(s=>s.data.length>0);
     if(!sers.length){ empty(ctx,w,h); return; }
     let all=[]; sers.forEach(s=>all=all.concat(s.data));
-    if(opt.logY) all = all.map(v=>Math.log10(Math.max(1e-6,v)));
-    let min = opt.min!==undefined?opt.min:Math.min(...all), max=opt.max!==undefined?opt.max:Math.max(...all);
-    if(min===max){min-=1;max+=1}
-    const sc = niceScale(min,max);
     const fmt = opt.yFmt||(v=>NF0.format(v));
     grid(ctx,fmt);
     const X=i=> padL + (w-padL-padR)*(sers[0].data.length===1?0.5:i/(sers[0].data.length-1||1));
-    const Y=v=>{ const t=(v-sc.lo)/(sc.hi-sc.lo); return h-padB-(h-padT-padB)*Math.max(0,Math.min(1,t)); };
-    const Yv = opt.logY ? v=>Y(Math.log10(Math.max(1e-6,v))) : Y;
+    let sc, Y, Yv;
     if(opt.logY){
-      const k0 = Math.floor(Math.log10(Math.max(1e-6,min))), k1 = Math.ceil(Math.log10(Math.max(1e-6,max)));
-      for(let k=k0; k<=k1; k++){
-        ctx.strokeStyle='rgba(128,140,160,.18)'; ctx.beginPath(); ctx.moveTo(padL,Y(k)); ctx.lineTo(w-padR,Y(k)); ctx.stroke();
-        ctx.fillStyle='rgba(128,140,160,.8)'; ctx.textAlign='right'; ctx.fillText(fmt(Math.pow(10,k)), padL-6, Y(k));
-      }
+      /* escala log correta: min/max TOMADOS em log-space; grid por décadas.
+         (antes min/max vinham do espaço original e a curva desenava achatada no fundo) */
+      const pos = all.filter(v=>v>0);
+      const lo0 = opt.min!==undefined?opt.min:(pos.length?Math.min(...pos):1);
+      const hi0 = opt.max!==undefined?opt.max:(pos.length?Math.max(...pos):10);
+      const lg = v=>Math.log10(Math.max(1e-6,v));
+      let k0=Math.floor(lg(lo0)), k1=Math.ceil(lg(hi0));
+      if(k1-k0<1){ /* range dentro de uma década: subdivide 1..10 em passos 2-5-10 */
+        const sub=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];
+        let ticks=sub.filter(t=>t>=lo0*0.98 && t<=hi0*1.02);
+        if(ticks.length<3){ k0=Math.floor(lg(lo0))-1; k1=Math.ceil(lg(hi0))+1; ticks=null; }
+        sc = ticks ? {lo:lg(Math.max(1,ticks[0])), hi:lg(ticks[ticks.length-1]), ticks:ticks.map(lg)} :
+                     {lo:k0, hi:k1, ticks:null};
+      } else sc = {lo:k0, hi:k1, ticks:null};
+      const yOf = t=>{ const x=(t-sc.lo)/(sc.hi-sc.lo||1); return h-padB-(h-padT-padB)*Math.max(0,Math.min(1,x)); };
+      Y = t=>yOf(t); Yv = v=>yOf(lg(v));
+      const ticks = sc.ticks || (()=>{ const out=[]; for(let k=k0;k<=k1;k++){ out.push(k); out.push(k+Math.log10(2)); out.push(k+Math.log10(5)); } return out.filter(t=>t>=sc.lo-1e-9&&t<=sc.hi+1e-9); })();
+      ticks.forEach(t=>{
+        const y=yOf(t);
+        if(y<padT-1||y>h-padB+1) return;
+        ctx.strokeStyle='rgba(128,140,160,.18)'; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(w-padR,y); ctx.stroke();
+        ctx.fillStyle='rgba(128,140,160,.8)'; ctx.textAlign='right';
+        ctx.fillText(fmt(Math.pow(10,t)), padL-6, y);
+      });
     } else {
+      let min = opt.min!==undefined?opt.min:Math.min(...all), max = opt.max!==undefined?opt.max:Math.max(...all);
+      if(min===max){min-=1;max+=1}
+      sc = niceScale(min,max);
+      Yv = Y = v=>{ const t=(v-sc.lo)/(sc.hi-sc.lo); return h-padB-(h-padT-padB)*Math.max(0,Math.min(1,t)); };
       for(let v=sc.lo; v<=sc.hi+1e-9; v+=sc.step){
         ctx.strokeStyle='rgba(128,140,160,.18)'; ctx.beginPath(); ctx.moveTo(padL,Y(v)); ctx.lineTo(w-padR,Y(v)); ctx.stroke();
         ctx.fillStyle='rgba(128,140,160,.8)'; ctx.textAlign='right'; ctx.fillText(fmt(v), padL-6, Y(v));
@@ -1388,7 +1504,8 @@ const Charts = (()=>{
       pts.forEach((v,i)=>{ const x = X(step*i===0?0:Math.round(step*i)); const y=Yv(v); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); });
       ctx.stroke();
       if(s.fill){
-        ctx.lineTo(X(s.data.length-1), Y(sc.lo)); ctx.lineTo(X(0), Y(sc.lo)); ctx.closePath();
+        ctx.lineTo(X(s.data.length-1), Yv(s.data[s.data.length-1]));
+        ctx.lineTo(X(s.data.length-1), Yv(Math.pow(10,sc.lo))); ctx.lineTo(X(0), Yv(Math.pow(10,sc.lo))); ctx.closePath();
         ctx.fillStyle=s.fill; ctx.fill();
       }
     });
@@ -1409,6 +1526,7 @@ const Charts = (()=>{
       ctx.fillStyle='rgba(128,140,160,.8)';ctx.textAlign='right';ctx.fillText(fmt(v),padL-6,Y(v));
     }
     ctx.fillStyle='rgba(255,69,58,.16)'; ctx.beginPath();
+    ctx.moveTo(X(0),Y(opt.hi[0]));
     for(let i=0;i<n;i++) ctx.lineTo(X(i),Y(opt.hi[i]));
     for(let i=n-1;i>=0;i--) ctx.lineTo(X(i),Y(opt.lo[i]));
     ctx.closePath(); ctx.fill();
@@ -1433,14 +1551,19 @@ const Charts = (()=>{
     ctx.font='10px -apple-system,BlinkMacSystemFont,sans-serif';
     items.forEach((it,i)=>{
       const x=padL+slot*i+(slot-bw)/2;
-      const y=Y(Math.max(0,it.value)), y0=Y(0);
-      ctx.fillStyle=it.color; 
-      const r=Math.min(4,bw/2);
-      ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.lineTo(x+bw-r,y); ctx.arcTo(x+bw,y,x+bw,y-r,r); ctx.lineTo(x+bw,y0); ctx.closePath(); ctx.fill();
+      const v0=Number.isFinite(it.value)?it.value:0;
+      const yTop=Y(Math.max(0,v0)), yBase=Y(Math.min(0,v0));
+      const up=v0>=0;
+      const y=up?yTop:yBase, y0=up?yBase:yTop;
+      ctx.fillStyle=it.color;
+      /* raio nunca negativo: arcTo lança IndexSizeError com r<0 (barras finas) */
+      const r=Math.max(0,Math.min(4,bw/2));
+      const rEff=Math.min(r,Math.abs(y0-y));
+      ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y+rEff); ctx.arcTo(x,y,x+rEff,y,rEff); ctx.lineTo(x+bw-rEff,y); ctx.arcTo(x+bw,y,x+bw,y-rEff,rEff); ctx.lineTo(x+bw,y0); ctx.closePath(); ctx.fill();
       ctx.fillStyle='rgba(128,140,160,.95)'; ctx.textAlign='center';
       const lbl = it.label.length>14? it.label.slice(0,13)+'…' : it.label;
       ctx.fillText(lbl, x+bw/2, h-8);
-      if(opt.showValues){ ctx.fillStyle=ctx.fillStyle=it.color; ctx.fillText(fmt(it.value), x+bw/2, y-6); }
+      if(opt.showValues){ ctx.fillStyle=it.color; ctx.fillText(fmt(v0), x+bw/2, (up?y:y0)-6); }
     });
   }
   /* ---- barras empilhadas por período ---- */
@@ -1483,12 +1606,13 @@ const Charts = (()=>{
       ctx.fillStyle=it.color; ctx.fill(); a0=a1;
     });
     ctx.textAlign='left'; ctx.textBaseline='middle';
-    let y=cy-items.length*9+4;
+    let y=Math.max(6,cy-items.length*9+4);
     ctx.font='11px -apple-system,BlinkMacSystemFont,sans-serif';
     items.forEach(it=>{
       ctx.fillStyle=it.color; ctx.fillRect(cx+R+16, y-5, 9, 9);
       ctx.fillStyle=getComputedStyle(document.body).color;
-      ctx.fillText(it.label+' — '+fmtPct(100*it.value/total,1), cx+R+30, y);
+      const lbl=it.label.length>22?it.label.slice(0,21)+'…':it.label;
+      ctx.fillText(lbl+' — '+fmtPct(100*it.value/total,1), cx+R+30, y);
       y+=18;
     });
   }
@@ -1532,8 +1656,6 @@ const Charts = (()=>{
     ctx.strokeStyle=color; ctx.lineWidth=1.6; ctx.stroke();
     if(!opt||opt.fill!==false){
       ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
-      ctx.fillStyle=color.replace(')',',.14)').replace('rgb','rgba').replace('#','');
-      /* fallback: use alpha via globalAlpha */
       ctx.globalAlpha=0.16; ctx.fillStyle=color; ctx.fill(); ctx.globalAlpha=1;
     }
     const last=data[data.length-1];
@@ -1568,12 +1690,13 @@ const APPS = {
 const ui = {
   windows:{}, zTop:100, mainPanel:'dashboard', selectedRegion:'CO', draggingSlider:false, reportYear:0,
   warInputs:{ A0:200, B0:400, qOwn:1.0, qEnemy:1.0, tau:1.0 }, mcInputs:{ runs:2000 }, warInputsInit:false,
+  cinema:false, gameOverShown:false,
 
   /* ---------- janelas ---------- */
   openApp(id){
     const app = APPS[id];
     if(!app) return;
-    if(ui.windows[id]){ focusWin(id); if(ui.windows[id].el.classList.contains('minimized')) ui.windows[id].el.classList.remove('minimized'); return; }
+    if(ui.windows[id]){ focusWin(id); ui.windows[id].el.classList.remove('minimized'); return; }
     const el = document.createElement('section');
     el.className = 'window';
     el.dataset.app = id;
@@ -1589,7 +1712,7 @@ const ui = {
           '<button class="tl tl-min" title="Minimizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/></svg></button>'+
           '<button class="tl tl-zoom" title="Maximizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/></svg></button>'+
         '</div>'+
-        '<div class="win-title">'+app.title+'</div>'+
+        '<div class="win-title">'+escapeHTML(app.title)+'</div>'+
         '<div class="title-spacer"></div>'+
       '</header>'+
       '<div class="win-body"></div>';
@@ -1608,11 +1731,18 @@ const ui = {
     const w = ui.windows[id]; if(!w) return;
     const body = w.el.querySelector('.win-body');
     const scrollers = [...body.querySelectorAll('.win-content')].map(c=>c.scrollTop);
+    /* re-render destrói inputs em digitação: se um campo de texto do painel está
+       focado e seu valor não foi ainda aplicado ao estado, adia o repaint até o blur. */
+    const active = document.activeElement;
+    if(active && body.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && !active.readOnly && active.type!=='range'){
+      ui.pendingRepaint = { win:id };
+      return;
+    }
     const app = w.app;
     if(id==='mindefesa'){
       body.innerHTML =
         '<nav class="win-sidebar">'+ui.sidebarHTML()+'</nav>'+
-        '<div class="win-content" id="main-content">'+ui.panelHTML(ui.mainPanel)+'</div>';
+        '<div class="win-content" id="main-content">'+(function(){ try{ return ui.panelHTML(ui.mainPanel); }catch(err){ console.error('Painel '+ui.mainPanel+' falhou:',err); return '<div class="card"><div class="h3" style="color:var(--red)">Este painel não pôde ser exibido</div><div class="sub">'+escapeHTML(String(err&&err.message||err))+'</div><button class="btn small" style="margin-top:8px" onclick="localStorage.removeItem(\''+SAVE_KEY+'\');location.reload()">Limpar dados salvos e recomeçar</button></div>'; } })()+'</div>';
       body.querySelector('.win-sidebar').addEventListener('click', e=>{
         const it = e.target.closest('.sb-item'); if(!it) return;
         ui.mainPanel = it.dataset.panel; ui.renderWindow('mindefesa');
@@ -1629,15 +1759,23 @@ const ui = {
     } else if(APP_DRAW[id]){
       APP_DRAW[id](body.querySelector('.win-content'));
     }
+    delete ui.pendingRepaint;
+  },
+  /* executa o repaint que foi adiado enquanto o usuário digitava (blur/foco perdido) */
+  flushPendingRepaint(){
+    if(ui.pendingRepaint){
+      const win = ui.pendingRepaint.win;
+      delete ui.pendingRepaint;
+      if(ui.windows[win]) ui.renderWindow(win);
+    }
   },
   renderFooter(){
     const w = ui.windows.mindefesa; if(!w) return;
-    const foot = w.el.querySelector('.win-footer');
+    let foot = w.el.querySelector('.win-footer');
     if(!foot){
-      const f = document.createElement('footer');
-      f.className='win-footer';
-      w.el.appendChild(f);
-      return ui.renderFooter();
+      foot = document.createElement('footer');
+      foot.className='win-footer';
+      w.el.appendChild(foot);
     }
     const D = computeDerived(); const s = state;
     foot.innerHTML =
@@ -1704,7 +1842,7 @@ const ui = {
     root.querySelectorAll('[data-action]').forEach(btn=>{
       const event=btn.tagName==='SELECT'?'change':'click';btn.addEventListener(event, ()=>{ const fn = ACTIONS[btn.dataset.action]; if(fn) fn(btn.dataset); });
     });
-    root.querySelectorAll('[data-country]').forEach(sel=>sel.addEventListener('change',()=>ACTIONS.selectCountry({country:sel.value}))); 
+    root.querySelectorAll('[data-country]').forEach(sel=>sel.addEventListener('change',()=>ACTIONS.selectCountry({country:sel.value})));
   },
   rebuildAll(){
     Object.keys(ui.windows).forEach(closeWin);
@@ -1719,7 +1857,11 @@ const ui = {
 /* ---------- interações de janela ---------- */
 function focusWin(id){
   const w = ui.windows[id]; if(!w) return;
+  /* z-index crescente por clique cobria dock (4000) e menubar (5000) com o tempo.
+     Cada janela vive na camada 100–999; já focada não re-empilha. */
+  if(w.el.classList.contains('focused')) return;
   ui.zTop++;
+  if(ui.zTop > 990) ui.zTop = 100;
   w.el.style.zIndex = ui.zTop;
   Object.entries(ui.windows).forEach(([k,ww])=>ww.el.classList.toggle('focused', k===id));
 }
@@ -1736,7 +1878,8 @@ function zoomWin(id){
     delete el.dataset.prev;
   } else {
     el.dataset.prev = JSON.stringify({left:el.style.left, top:el.style.top, width:el.style.width, height:el.style.height});
-    Object.assign(el.style, {left:'8px', top:'32px', width:(innerWidth-16)+'px', height:(innerHeight-76)+'px'});
+    /* deixa o dock (bottom 9–76px) visível: a janela termina acima dele */
+    Object.assign(el.style, {left:'8px', top:'32px', width:(innerWidth-16)+'px', height:(innerHeight-100)+'px'});
   }
   fitWindowsToViewport();
 }
@@ -1746,13 +1889,13 @@ function fitWindowsToViewport(){
     const el=w.el;
     if(mobile){el.style.left='0px';el.style.top='0px';el.style.width='100%';el.style.height='auto';return;}
     if(el.dataset.prev){
-      Object.assign(el.style,{left:'8px',top:'32px',width:(innerWidth-16)+'px',height:(innerHeight-76)+'px'});
+      Object.assign(el.style,{left:'8px',top:'32px',width:(innerWidth-16)+'px',height:(innerHeight-100)+'px'});
       return;
     }
     const width=Math.max(320,Math.min(parseFloat(el.style.width)||w.app.w,innerWidth-24));
     const height=Math.max(260,Math.min(parseFloat(el.style.height)||w.app.h,innerHeight-92));
     const left=Math.max(8,Math.min(parseFloat(el.style.left)||w.app.x,innerWidth-width-8));
-    const top=Math.max(32,Math.min(parseFloat(el.style.top)||w.app.y,innerHeight-height-44));
+    const top=Math.max(32,Math.min(parseFloat(el.style.top)||w.app.y,innerHeight-height-80));
     Object.assign(el.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
   });
 }
@@ -1771,6 +1914,7 @@ function dragify(el, handle){
     el.style.top = Math.max(30, Math.min(innerHeight-60, oy+e.clientY-sy))+'px';
   });
   handle.addEventListener('pointerup', ()=>{ drag=false; });
+  handle.addEventListener('pointercancel', ()=>{ drag=false; });
 }
 
 /* ---------- dock ---------- */
@@ -1779,9 +1923,9 @@ function refreshDock(){
   dock.innerHTML = Object.entries(APPS).map(([id,a])=>{
     const running = ui.windows[id] ? ' running' : '';
     return '<div class="dock-app'+running+'" data-app="'+id+'">'+
-      '<div class="dock-icon" style="--di1:'+a.di1+';--di2:'+a.di2+'">'+icon(a.icon)+'</div>'+
-      '<span class="dock-label">'+a.title.split('—')[0].trim()+'</span>'+
-      '<span class="dock-dot"></span></div>';
+    '<div class="dock-icon" style="--di1:'+a.di1+';--di2:'+a.di2+'">'+icon(a.icon)+'</div>'+
+    '<span class="dock-label">'+escapeHTML(dockLabel(a.title))+'</span>'+
+    '<span class="dock-dot"></span></div>';
   }).join('') + '<div class="dock-sep"></div>'+
     '<div class="dock-app" data-app="__about"><div class="dock-icon" style="--di1:#6e6e77;--di2:#3a3a42">'+icon('star')+'</div><span class="dock-label">Sobre</span><span class="dock-dot"></span></div>';
   dock.querySelectorAll('.dock-app').forEach(d=>{
@@ -1792,13 +1936,15 @@ function refreshDock(){
     });
   });
 }
+/* rótulo curto do dock: "Wargame — Monte Carlo" → "Wargame" (não "MC"). */
+function dockLabel(title){ const head=String(title).split('—')[0].trim(); return head.replace(/\s+MC$/,''); }
 function renderDeskIcons(){
   const root = document.getElementById('desk-icons');
-  const apps = [['mindefesa','MinDefesa'],['wargame','Wargame MC']];
+  const apps = [['mindefesa','MinDefesa'],['wargame','Wargame']];
   root.innerHTML = apps.map(([id,name])=>{
     const a = APPS[id];
     return '<div class="desk-icon" data-app="'+id+'" style="top:'+(id==='mindefesa'?52:172)+'px;right:26px;position:absolute">'+
-      '<div class="di-img" style="--di1:'+a.di1+';--di2:'+a.di2+'">'+icon(a.icon)+'</div><span>'+name+'</span></div>';
+      '<div class="di-img" style="--di1:'+a.di1+';--di2:'+a.di2+'">'+icon(a.icon)+'</div><span>'+escapeHTML(name)+'</span></div>';
   }).join('');
   root.querySelectorAll('.desk-icon').forEach(d=>d.addEventListener('dblclick', ()=>ui.openApp(d.dataset.app)));
 }
@@ -1835,7 +1981,6 @@ const MENUS = {
 };
 function renderMenubar(){
   const mb = document.getElementById('menubar');
-  const D = computeDerived();
   mb.innerHTML =
     '<span class="mb-logo" title="MinDefesa Sim">'+icon('shield')+'</span>'+
     '<span class="mb-item" style="font-weight:700">MinDefesa Sim</span>'+
@@ -1850,7 +1995,7 @@ function renderMenubar(){
       '<span class="mb-stat"><b id="mb-clock">'+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</b></span>'+
     '</span>';
   mb.querySelector('[data-action="toggle-nerd"]').onclick = ()=>{ state.nerd=!state.nerd; renderMenubar(); if(ui.windows.mindefesa) ui.renderWindow('mindefesa'); };
-  mb.querySelector('[data-action="toggle-theme"]').onclick = ()=>{ state.theme = state.theme==='dark'?'light':'dark'; applyTheme(); };
+  mb.querySelector('[data-action="toggle-theme"]').onclick = ()=>{ state.theme = state.theme==='dark'?'light':'dark'; applyTheme(); renderMenubar(); };
   mb.querySelectorAll('.mb-menu').forEach(it=>{
     it.addEventListener('click', e=>{ e.stopPropagation(); toggleDropdown(it, it.dataset.menu); });
     it.addEventListener('pointerenter', ()=>{ if(document.querySelector('.dropdown.open')) toggleDropdown(it, it.dataset.menu); });
@@ -1885,7 +2030,7 @@ function toggleDropdown(anchor, menuName){
   }));
 }
 function menuListWindows(){
-  return Object.entries(ui.windows).map(([id,w])=>[w.app.title.split('—')[0].trim(), APPS[id].icon, 'open:'+id]);
+  return Object.entries(ui.windows).map(([id,w])=>[dockLabel(w.app.title), APPS[id].icon, 'open:'+id]);
 }
 
 /* ---------- toasts ---------- */
@@ -1909,9 +2054,9 @@ function modal(opts){
   const root = document.getElementById('modal-overlay');
   root.innerHTML = '<div class="modal">'+
     (opts.icon?'<div class="m-icon" style="background:'+(opts.color||'var(--accent)')+'">'+icon(opts.icon)+'</div>':'')+
-    '<h2 id="modal-title">'+opts.title+'</h2><p>'+opts.body+'</p>'+
+    '<h2 id="modal-title">'+escapeHTML(opts.title)+'</h2><p>'+opts.body+'</p>'+
     '<div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">'+
-    opts.buttons.map((b,i)=>'<button class="btn '+(b.primary?'primary':'')+'" data-mi="'+i+'">'+b.label+'</button>').join('')+
+    opts.buttons.map((b,i)=>'<button class="btn '+(b.primary?'primary':'')+'" data-mi="'+i+'">'+escapeHTML(b.label)+'</button>').join('')+
     '</div></div>';
   root.classList.add('open');
   const dialog=root.querySelector('.modal');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','modal-title');
@@ -1923,15 +2068,14 @@ function modal(opts){
 }
 ui.modalAbout = ()=>modal({
   icon:'shield', color:'#2f6f4f', title:'MinDefesa Sim',
-  body:'Simulador de gestão pública e defesa — versão 1.1.<br>Compare bases nacionais, órgãos, orçamento, efetivos, prontidão, P&D e capacidade.<br><br>As referências de orçamento nacional são identificadas no painel; conversões, caixa, custos e desempenho de sistemas são estimativas de jogo.',
+  body:'Simulador de gestão pública e defesa — versão 1.2.<br>Compare bases nacionais, órgãos, orçamento, efetivos, prontidão, P&D e capacidade.<br><br>As referências de orçamento nacional são identificadas no painel; conversões, caixa, custos e desempenho de sistemas são estimativas de jogo.',
   buttons:[{label:'Fechar', primary:true}]
 });
 
 /* ---------- tema ---------- */
 function applyTheme(){
   document.documentElement.setAttribute('data-theme', state.theme);
-  if(ui.windows.mindefesa) ui.renderWindow('mindefesa');
-  Object.keys(ui.windows).forEach(id=>{ if(id!=='mindefesa') ui.renderWindow(id); });
+  Object.keys(ui.windows).forEach(id=>ui.renderWindow(id));
 }
 
 </script>
@@ -1953,7 +2097,7 @@ function nerd(html){ return state.nerd ? '<div class="formula">'+html+'</div>' :
 function kpi(lbl, val, sub, sparkArr, color, ic){
   const sp = sparkArr && sparkArr.length>2
     ? '<canvas class="spark" data-spark=\''+encodeURIComponent(JSON.stringify({d:sparkArr.map(x=>Math.round(x*1000)/1000), c:color}))+'\'></canvas>' : '';
-  return '<div class="kpi"><div class="k-lbl">'+icon(ic||'trend')+lbl+'</div><div class="k-val">'+val+'</div><div class="k-sub">'+(sub||'')+'</div>'+sp+'</div>';
+  return '<div class="kpi"><div class="k-lbl">'+icon(ic||'trend')+escapeHTML(lbl)+'</div><div class="k-val">'+val+'</div><div class="k-sub">'+(sub||'')+'</div>'+sp+'</div>';
 }
 function sparkData(key, n){ const a = state.hist[key]||[]; return a.slice(Math.max(0,a.length-(n||36))); }
 function typeStats(){
@@ -1971,6 +2115,7 @@ function branchSummary(){
   state.fleet.forEach(f=>{
     if(!f.active) return;
     const t = UNIT_BY_ID[f.type];
+    if(!t) return;
     const r = rows[t.branch] = rows[t.branch]||{count:0, ready:0, power:0};
     r.count++; r.ready += f.r; r.power += t.power*f.r*qualMult(t.domain==='space'?'cyber':t.domain, D.F.fx);
   });
@@ -1988,7 +2133,6 @@ const PANELS = {
     html(){
       const D = computeDerived(), s = state;
       const efect = s.personnel.P.cur+s.personnel.Sg.cur+s.personnel.Of.cur;
-      const br = branchSummary();
       const alerts = [];
       if(D.c < 0.9) alerts.push(['red','Manutenção abaixo da necessidade ('+fmtPct(D.c*100,0)+'): prontidão em deterioração acelerada.']);
       if(D.adequacy < 0.7) alerts.push(['yellow','Instrução sub financiada ('+fmtPct(D.adequacy*100,0)+' do necessário): ganho de prontidão reduzido.']);
@@ -2025,7 +2169,7 @@ const PANELS = {
           alerts.map(a=>'<div style="display:flex;gap:8px;padding:3px 0;font-size:12.5px"><span class="badge '+a[0]+'">!</span><span>'+a[1]+'</span></div>').join('')+'</div>' : '')+
         '<div class="card section"><div class="card-title"><span class="h3">Prioridades do mandato</span><span class="badge blue">eleição em '+fmtNum(nxt-s.month)+' meses · '+gameDate(nxt)+'</span></div><div class="priority-grid">'+priorityHTML+'</div></div>'+
         '<div class="grid2 section">'+
-          '<div class="chart-box"><div class="card-title"><span class="h3">Corrida armamentista — S × T (log)</span></div><canvas id="ch-st" height="200"></canvas>'+
+          '<div class="chart-box"><div class="card-title"><span class="h3">Corrida armamentista — S × T (log quando a ordem de grandeza muda)</span></div><canvas id="ch-st" height="200"></canvas>'+
             '<div class="chart-legend"><span class="lg"><i style="background:#64d2ff"></i>Força própria S</span><span class="lg"><i style="background:#ff453a"></i>Ameaça T</span></div>'+
             nerd('S = Σᵢ Pᵢ·Rᵢ·Q(domínio)·M &nbsp;·&nbsp; T′ = T·(1+g_T/12)')+'</div>'+
           '<div class="chart-box"><div class="card-title"><span class="h3">Composição do gasto (R$ mi/mês)</span></div><canvas id="ch-spend" height="200"></canvas></div>'+
@@ -2035,13 +2179,17 @@ const PANELS = {
           '<div class="chart-box"><div class="card-title"><span class="h3">Orçamento do mês</span></div><canvas id="ch-donut" height="190"></canvas></div>'+
         '</div>'+
         '<div class="card"><div class="card-title"><span class="h3">Últimos acontecimentos</span><button class="btn small ghost" data-action="openEvents">Ver tudo em Relatórios</button></div>'+
-          '<div class="log-list">'+ state.events.slice(0,6).map(e=>'<div class="log-item"><span class="lg-dot" style="background:'+BRANCHES.CC.color+'"></span><span class="lg-date">'+gameDate(e.m)+'</span><div class="lg-body"><div class="lg-title">'+e.title+'</div><div class="lg-text">'+e.text+'</div></div></div>').join('')+'</div></div>';
+          '<div class="log-list">'+ state.events.slice(0,6).map(e=>'<div class="log-item"><span class="lg-dot" style="background:'+BRANCHES.CC.color+'"></span><span class="lg-date">'+gameDate(e.m)+'</span><div class="lg-body"><div class="lg-title">'+escapeHTML(e.title)+'</div><div class="lg-text">'+e.text+'</div></div></div>').join('')+'</div></div>';
     },
     draw(el){
       const h = state.hist;
+      /* log só quando a ordem de grandeza realmente muda (hi/lo > 30):
+         com range estreito (ex. 400–580) a curva log ficava achatada numa fração de década. */
+      const all=[...h.S,...h.T].filter(v=>v>0);
+      const useLog = all.length>3 && Math.max(...all)/Math.min(...all)>30;
       Charts.line(el.querySelector('#ch-st'), { series:[
         {label:'S', color:'#64d2ff', data:h.S}, {label:'T', color:'#ff453a', data:h.T}
-      ], logY:true, yFmt:v=>fmtPts(v) });
+      ], logY:useLog, yFmt:v=>fmtPts(v) });
       const n = Math.min(24, h.m.length);
       const cats = ['folha','pensoes','manutencao','instrucao','rd','treinamento','bases','inteligencia','industria','auditoria','procurement'];
       Charts.stacked(el.querySelector('#ch-spend'), {
@@ -2061,9 +2209,12 @@ const PANELS = {
   mapa:{
     html(){
       const s=state,selected=REGION_BY_ID[ui.selectedRegion]||DEFENSE_REGIONS[2];
+      /* script externo pode não ter carregado: fallback com retângulos por região */
+      const map=window.MINDEFESA_MAP||{width:640,height:660,states:[],capitals:{N:[320,180],NE:[480,180],CO:[340,330],SE:[460,398],S:[420,522]}};
+      /* saves antigos podem não ter bases/deployments: zera faltantes */
+      DEFENSE_REGIONS.forEach(r=>{ if(typeof s.bases[r.id]!=='number') s.bases[r.id]=0; if(typeof s.deployments[r.id]!=='number') s.deployments[r.id]=0; });
       const total=currentPersonnelTotal(s),deployed=DEFENSE_REGIONS.reduce((a,r)=>a+(Number(s.deployments[r.id])||0),0);
       const reserve=Math.max(0,total-deployed);
-      const map=window.MINDEFESA_MAP;
       const paths=map.states.map(st=>'<path class="map-state'+(st.region===selected.id?' selected':'')+'" data-state="'+st.id+'" data-region="'+st.region+'" tabindex="0" role="button" aria-label="'+escapeHTML(st.name)+' — região '+escapeHTML(REGION_BY_ID[st.region].name)+'" d="'+st.d+'"><title>'+escapeHTML(st.name)+' · '+escapeHTML(REGION_BY_ID[st.region].name)+'</title></path>').join('');
       const nodes=DEFENSE_REGIONS.map(r=>{const p=map.capitals[r.id],b=Number(s.bases[r.id])||0;return '<g class="map-base" data-region="'+r.id+'" transform="translate('+p[0]+' '+p[1]+')"><circle class="base-ring" r="13"/><circle r="6"/><text x="10" y="-9">'+b+'×</text><title>'+escapeHTML(r.name)+' · '+b+' base(s)</title></g>';}).join('');
       const regionCards=DEFENSE_REGIONS.map(r=>{
@@ -2108,7 +2259,7 @@ const PANELS = {
         nerd('Receita(mês) = α·PIB/12 · Se Caixa &lt; 0 ⇒ Dívida += −Caixa · Waste = 1+(1−ε)·0,6')+
         '<div class="grid2 section">'+
           '<div class="card"><div class="h3" style="margin-bottom:8px">Dotação orçamentária</div>'+
-            sliderHTML('alpha', 'α — % do PIB para Defesa', 'alpha')+
+            sliderHTML('alpha', 'α — % do PIB para Defesa')+
             '<table class="tbl" style="margin-top:8px"><tr><td class="sub">Receita mensal</td><td class="num"><b>'+fmtMi(D.budgetMonthly)+'</b></td></tr>'+
             '<tr><td class="sub">Receita anual</td><td class="num"><b>'+fmtMi(D.budgetMonthly*12)+'</b></td></tr>'+
             '<tr><td class="sub">PIB</td><td class="num">'+fmtMi(s.gdp)+'</td></tr>'+
@@ -2126,11 +2277,11 @@ const PANELS = {
             sliderHTML('recrutamento','Recrutamento & formação')+
           '</div>'+
         '</div>'+
-        '<div class="sheet section"><div class="sheet-scroll"><table><thead><tr><th>Rubrica mensal</th><th>Mensal</th><th>Anual</th><th>% receita</th></tr></thead><tbody>'+
+        '<div class="tbl-scroll section"><div class="sheet"><div class="sheet-scroll"><table><thead><tr><th>Rubrica mensal</th><th>Mensal</th><th>Anual</th><th>% receita</th></tr></thead><tbody>'+
           rows+
           '<tr class="total"><td>Total despesas</td><td class="num">'+fmtMi(D.totalExpenses)+'</td><td class="num">'+fmtMi(D.totalExpenses*12)+'</td><td class="num">'+fmtPct(100*D.totalExpenses/Math.max(1,D.budgetMonthly),1)+'</td></tr>'+
           '<tr class="'+(D.net>=0?'':'total')+'"><td>Saldo mensal (Caixa)</td><td class="num '+(D.net>=0?'pos':'neg')+'">'+(D.net>=0?'+':'')+fmtMi(D.net)+'</td><td class="num '+(D.net>=0?'pos':'neg')+'">'+(D.net>=0?'+':'')+fmtMi(D.net*12)+'</td><td class="num">—</td></tr>'+
-        '</tbody></table></div></div>'+
+        '</tbody></table></div></div></div>'+
         '<div class="card section"><div class="h3" style="margin-bottom:6px">Diagnóstico fiscal</div>'+
           '<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px">'+
           '<span>Dívida: <b>'+fmtMi(s.debt)+'</b> ('+fmtPct(D.debtRatio*100,0)+' do PIB)</span>'+
@@ -2153,7 +2304,7 @@ const PANELS = {
       const queue = s.building.map(b=>{
         const t = UNIT_BY_ID[b.type];
         const p = 100*(1-b.monthsLeft/t.build);
-        return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+t.name+'</span><span class="mono">'+b.monthsLeft+' meses · '+fmtMi(b.capex/t.build)+'/mês</span></div><div class="progress" style="margin-top:4px"><div style="width:'+p+'%"></div></div></div>';
+        return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+escapeHTML(t.name)+'</span><span class="mono">'+b.monthsLeft+' meses · '+fmtMi(b.capex/t.build)+'/mês</span></div><div class="progress" style="margin-top:4px"><div style="width:'+p+'%"></div></div></div>';
       }).join('') || '<div class="tiny">Nenhuma unidade em construção.</div>';
       let rowsByBranch = '';
       for(const [bid, B] of Object.entries(BRANCHES)){
@@ -2473,7 +2624,7 @@ const PANELS = {
             '<div class="chart-legend"><span class="lg"><i style="background:#5e5ce6"></i>Índice</span><span class="lg"><i style="background:#bf5af2"></i>Aprovação</span></div></div>'+
         '</div>'+
         '<div class="card"><div class="h3" style="margin-bottom:8px">Livro de ocorrências</div><div class="log-list">'+
-          state.events.slice(0,40).map(e=>'<div class="log-item"><span class="lg-dot" style="background:var(--accent)"></span><span class="lg-date">'+gameDate(e.m)+'</span><div class="lg-body"><div class="lg-title">'+e.title+'</div><div class="lg-text">'+e.text+'</div></div></div>').join('')+
+          state.events.slice(0,40).map(e=>'<div class="log-item"><span class="lg-dot" style="background:var(--accent)"></span><span class="lg-date">'+gameDate(e.m)+'</span><div class="lg-body"><div class="lg-title">'+escapeHTML(e.title)+'</div><div class="lg-text">'+e.text+'</div></div></div>').join('')+
         '</div></div>';
     },
     draw(el){
@@ -2493,8 +2644,9 @@ const PANELS = {
         '<div class="card section"><div class="card-title"><b>País / cenário</b><span class="badge blue">'+(COUNTRY_PRESETS[state.countryId]?.flag||'⚙️')+' '+(COUNTRY_PRESETS[state.countryId]?.name||'Personalizado')+'</span></div><select data-country style="width:100%;max-width:420px">'+Object.entries(COUNTRY_PRESETS).map(([id,c])=>'<option value="'+id+'" '+(id===state.countryId?'selected':'')+'>'+c.flag+' '+escapeHTML(c.name)+'</option>').join('')+'</select><div class="tiny" style="margin-top:7px">'+(COUNTRY_PRESETS[state.countryId]?.basis||'')+'</div>'+(source?'<div class="tiny" style="margin-top:4px"><a href="'+source+'" target="_blank" rel="noopener noreferrer" style="color:var(--accent-2)">Abrir referência orçamentária</a></div>':'')+'<div class="tiny" style="margin-top:4px">Iniciar outro país cria uma nova partida. Os dados de defesa são referências de 2026; conversão, dívida e caixa são aproximações editáveis para o jogo.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="tiny">PIB atual (R$ mi)<input id="econ-gdp" type="number" min="1" value="'+Math.round(state.gdp)+'" style="display:block;width:150px;margin-top:3px"></label><label class="tiny">Caixa / economias atuais (R$ mi)<input id="econ-cash" type="number" min="0" value="'+Math.round(state.treasury)+'" style="display:block;width:170px;margin-top:3px"></label><label class="tiny">Dívida pública atual (R$ mi)<input id="econ-debt" type="number" min="0" value="'+Math.round(state.debt)+'" style="display:block;width:150px;margin-top:3px"></label><button class="btn primary" data-action="applyEconomy" style="align-self:end">Aplicar economia</button></div></div>'+
         '<div class="grid2 section">'+
         '<div class="card"><div class="h3" style="margin-bottom:6px">Aparência</div>'+
-          '<div class="switch-row"><div class="sw-txt"><div class="t1">Modo nerd</div><div class="t2">exibe as fórmulas em uso nos painéis</div></div><button class="toggle '+(state.nerd?'on':'')+'" data-action="toggleNerd"></button></div>'+
-          '<div class="switch-row"><div class="sw-txt"><div class="t1">Tema claro</div><div class="t2">interface macOS clara (padrão: escura)</div></div><button class="toggle '+(state.theme==='light'?'on':'')+'" data-action="toggleTheme"></button></div>'+
+          '<div class="switch-row"><div class="sw-txt"><div class="t1">Modo nerd</div><div class="t2">exibe as fórmulas em uso nos painéis</div></div><button class="toggle '+(state.nerd?'on':'')+'" data-action="toggleNerd" aria-pressed="'+String(state.nerd)+'"></button></div>'+
+          '<div class="switch-row"><div class="sw-txt"><div class="t1">Tema claro</div><div class="t2">interface macOS clara (padrão: escura)</div></div><button class="toggle '+(state.theme==='light'?'on':'')+'" data-action="toggleTheme" aria-pressed="'+String(state.theme==='light')+'"></button></div>'+
+          '<div class="switch-row"><div class="sw-txt"><div class="t1">Modo cinema</div><div class="t2">mapa de comando em tela cheia (Esc sai)</div></div><button class="toggle '+(ui.cinema?'on':'')+'" data-action="toggleCinema" aria-pressed="'+String(ui.cinema)+'"></button></div>'+
         '</div>'+
         '<div class="card"><div class="h3" style="margin-bottom:6px">Dificuldade atual: '+DIFFICULTY[state.diffKey].label+'</div>'+
           '<div class="tiny" style="margin-bottom:8px">Crescimento da ameaça: '+fmtPct(DIFFICULTY[state.diffKey].threatGrow,1)+'/ano · multiplicador de risco de guerra ×'+NF1.format(DIFFICULTY[state.diffKey].hazardMult)+' · PIB +'+fmtPct(DIFFICULTY[state.diffKey].gdpGrowth,1)+'/ano</div>'+
@@ -2511,7 +2663,8 @@ const PANELS = {
         '<div class="card"><div class="h3" style="margin-bottom:6px">Atalhos</div>'+
           '<table class="tbl"><tr><td>Espaço</td><td class="sub">pausar / retomar</td></tr>'+
           '<tr><td>→ (seta)</td><td class="sub">avançar 1 mês</td></tr>'+
-          '<tr><td>⌘/Ctrl+S</td><td class="sub">salvar</td></tr></table>'+
+          '<tr><td>⌘/Ctrl+S</td><td class="sub">salvar</td></tr>'+
+          '<tr><td>Esc</td><td class="sub">sair do modo cinema / fechar diálogo</td></tr></table>'+
         '</div></div>';
     },
     draw(){},
@@ -2611,8 +2764,8 @@ const ACTIONS = {
     if(requested>total){toast('alert','Efetivo insuficiente','A força atual tem '+fmtNum(currentPersonnelTotal())+' militares.');return;}
     const selected=Math.min(requested,total),rest=total-selected,others=DEFENSE_REGIONS.filter(r=>r.id!==region.id);
     state.deployments[region.id]=selected;others.forEach(r=>state.deployments[r.id]=0);
-    let left=rest;
-    while(left>0){const open=others.filter(r=>(state.deployments[r.id]||0)<baseCapacity(r.id));if(!open.length)break;const share=Math.max(1,Math.floor(left/open.length));let moved=0;for(const r of open){const add=Math.min(share,baseCapacity(r.id)-(state.deployments[r.id]||0),left);state.deployments[r.id]=(state.deployments[r.id]||0)+add;left-=add;moved+=add;if(!left)break;}if(!moved)break;}
+    let left=rest, guard=0;
+    while(left>0 && guard++<20){const open=others.filter(r=>(state.deployments[r.id]||0)<baseCapacity(r.id));if(!open.length)break;const share=Math.max(1,Math.floor(left/open.length));let moved=0;for(const r of open){const add=Math.min(share,baseCapacity(r.id)-(state.deployments[r.id]||0),left);state.deployments[r.id]=(state.deployments[r.id]||0)+add;left-=add;moved+=add;if(!left)break;}if(!moved)break;}
     saveGame(true);ui.renderWindow('mindefesa');toast('target','Efetivo redistribuído',fmtNum(selected)+' militares atribuídos ao comando '+region.name+'.');
   },
   buyBase(ds){
@@ -2640,6 +2793,13 @@ const ACTIONS = {
   togglePause(){ state.speed = state.speed>0 ? 0 : 1; renderAll(); },
   toggleNerd(){ state.nerd = !state.nerd; renderAll(); },
   toggleTheme(){ state.theme = state.theme==='dark' ? 'light' : 'dark'; applyTheme(); renderMenubar(); },
+  toggleCinema(){
+    ui.cinema = !ui.cinema;
+    document.body.classList.toggle('cinema-mode', ui.cinema);
+    if(ui.cinema && ui.mainPanel!=='mapa'){ ui.mainPanel='mapa'; }
+    ui.renderWindow('mindefesa'); renderMenubar();
+    if(ui.cinema) toast('target','Modo cinema ativo','Esc ou o botão retorna ao desktop completo.');
+  },
   openWargame(){ ui.openApp('wargame'); },
   openSheet(){ ui.openApp('orcamento'); },
   openCalc(){ ui.openApp('calculadora'); },
@@ -2654,7 +2814,7 @@ const ACTIONS = {
   applyEconomy(){const g=Number(document.getElementById('econ-gdp')?.value),c=Number(document.getElementById('econ-cash')?.value),d=Number(document.getElementById('econ-debt')?.value);if(!(g>0)||c<0||d<0){toast('alert','Valores inválidos','PIB deve ser maior que zero; caixa e dívida não podem ser negativos.');return;}state.gdp=g;state.treasury=c;state.debt=d;saveGame(true);logEvent(state,'sistema','Base econômica ajustada','PIB, caixa inicial e dívida foram editados pelo usuário.');renderAll();toast('coins','Economia aplicada','PIB, economias e dívida atualizados.');},
   selectCountry(ds){
     const c=COUNTRY_PRESETS[ds.country]; if(!c) return;
-    modal({icon:'flag',title:'Iniciar cenário: '+c.name,body:'Isso inicia uma nova simulação com os parâmetros econômicos de '+c.name+' e substitui a partida atual. Valores são referências editáveis; caixa e conversões são calibrados para jogo.',buttons:[{label:'Iniciar cenário',primary:true,action:()=>{const theme=state.theme;state=newState(state.diffKey,ds.country);state.theme=theme;saveGame(true);ui.mainPanel='dashboard';ui.rebuildAll();toast('flag','Cenário iniciado',c.flag+' '+c.name);}},{label:'Cancelar',action:()=>renderAll()}]});
+    modal({icon:'flag',title:'Iniciar cenário: '+c.name,body:'Isso inicia uma nova simulação com os parâmetros econômicos de '+c.name+' e substitui a partida atual. Valores são referências editáveis; caixa e conversões são calibrados para jogo.',buttons:[{label:'Iniciar cenário',primary:true,action:()=>{const theme=state.theme,nerd=state.nerd;state=newState(state.diffKey,ds.country);state.theme=theme;state.nerd=nerd;saveGame(true);ui.mainPanel='dashboard';ui.rebuildAll();toast('flag','Cenário iniciado',c.flag+' '+c.name);}},{label:'Cancelar',action:()=>renderAll()}]});
   },
   addOrg(){
     const name=document.getElementById('new-org-name')?.value.trim(); const kind=document.getElementById('new-org-kind')?.value||'Órgão público';
@@ -2805,7 +2965,7 @@ appHTML.orcamento = ()=>{
   const unitRows = UNIT_TYPES.map(t=>{
     const st = stats[t.id]||{active:0,building:0,destroyed:0,rSum:0};
     const capexEff = unitCapex(t);
-    return '<tr><td>'+t.name+'</td><td class="num">'+st.active+'</td><td class="num">'+fmtMi(capexEff)+'</td>'+
+    return '<tr><td>'+escapeHTML(t.name)+'</td><td class="num">'+st.active+'</td><td class="num">'+fmtMi(capexEff)+'</td>'+
       '<td class="num">'+fmtMi(capexEff*st.active)+'</td><td class="num">'+fmtMi(t.opexAno*st.active)+'</td><td class="num">'+fmtPts(t.power*(st.active?st.rSum/st.active:0))+'</td></tr>';
   }).join('');
   return '<div class="h1">Planilha Orçamentária</div>'+
@@ -2817,10 +2977,10 @@ appHTML.orcamento = ()=>{
     '<tr class="total"><td>Total</td><td class="num">'+fmtMi(D.totalExpenses)+'</td><td class="num">'+fmtMi(D.totalExpenses*12)+'</td><td class="num">'+fmtPct(100*D.totalExpenses/Math.max(1,D.budgetMonthly),1)+'</td></tr>'+
     '<tr class="total"><td>Saldo do mês → caixa</td><td class="num '+(D.net>=0?'pos':'neg')+'">'+(D.net>=0?'+':'')+fmtMi(D.net)+'</td><td class="num '+(D.net>=0?'pos':'neg')+'">'+(D.net>=0?'+':'')+fmtMi(D.net*12)+'</td><td class="num"></td></tr>'+
     '</tbody></table></div></div>'+
-    '<div class="sheet section"><div class="sheet-scroll"><table><thead><tr><th>Força × custo</th><th>Ativas</th><th>Capex unit.</th><th>Capex total</th><th>Opex anual</th><th>Power efetivo</th></tr></thead><tbody>'+
+    '<div class="tbl-scroll section"><div class="sheet"><div class="sheet-scroll"><table><thead><tr><th>Força × custo</th><th>Ativas</th><th>Capex unit.</th><th>Capex total</th><th>Opex anual</th><th>Power efetivo</th></tr></thead><tbody>'+
     unitRows+
     '<tr class="total"><td>Totais</td><td class="num">'+state.fleet.filter(f=>f.active).length+'</td><td class="num">—</td><td class="num">'+fmtMi(UNIT_TYPES.reduce((a,t)=>a+unitCapex(t)*(stats[t.id]||{active:0}).active,0))+'</td><td class="num">'+fmtMi(state.fleet.filter(f=>f.active).reduce((a,f)=>a+UNIT_BY_ID[f.type].opexAno,0))+'</td><td class="num">'+fmtPts(D.F.S)+'</td></tr>'+
-    '</tbody></table></div></div>'+
+    '</tbody></table></div></div></div>'+
     '<button class="btn ghost" data-action="exportCsv">'+icon('download')+' Exportar série histórica (CSV)</button>';
 };
 APP_DRAW.orcamento = ()=>{};
@@ -2871,6 +3031,7 @@ appHTML.manual = ()=>{
   'Pensões(novas) = saídas · 0,30   ·   Encargo = 0,18 · folha</div>'+
   '<h2>3A. Mapa e comando regional</h2>'+
   '<p>Em <b>Mapa & Operações</b>, selecione uma das cinco regiões pelo mapa do IBGE ou pelos cartões. Bases adicionam capacidade para 100 mil militares cada; cada instalação custa R$ 4 milhões por mês. Redistribuir efetivo conserva o total atual e respeita a capacidade regional. Compras de unidade são lotadas no comando selecionado.</p>'+
+  '<p>O <b>modo cinema</b> (botão no painel do mapa ou em Configurações) projeta a estação de comando em tela cheia; a tecla Esc ou o mesmo botão retorna ao desktop.</p>'+
   '<p>Em <b>Pessoal & Efetivo</b>, defina uma meta total sem ficar preso aos antigos limites das barras. “Definir meta” ajusta a composição e deixa o efetivo convergir com recrutamento e atrito; “Aplicar agora” reorganiza o número atual imediatamente.</p>'+
   '<h2>4. Prontidão (o coração militar)</h2>'+
   '<p>Cada unidade individual carrega prontidão R ∈ [5%, 98%]. Ela sobe com instrução, moral, ritmo operacional e tecnologia; e desce com desgaste natural, tempo de operações e falta de manutenção:</p>'+
@@ -2951,9 +3112,16 @@ function startLoop(){
 function init(){
   const loaded = loadGame();
   if(!loaded) state = newState('normal');
-  /* migração: garante campos novos em saves antigos */
+  /* migração: garante campos novos em saves antigos (mapa e orgãos dependem deles) */
   state.slid = Object.assign({manutencao:560,instrucao:250,rd:250,inteligencia:120,industria:300,auditoria:60,recrutamento:260}, state.slid||{});
   state.personnel.Pen = state.personnel.Pen || {cur:110000, target:110000};
+  state.bases = state.bases || {}; state.deployments = state.deployments || {};
+  (window.DEFENSE_REGIONS||[]).forEach(r=>{
+    if(typeof state.bases[r.id]!=='number') state.bases[r.id]=0;
+    if(typeof state.deployments[r.id]!=='number') state.deployments[r.id]=0;
+  });
+  if(!state.hist) state.hist = {m:[0],S:[1],T:[1],gdp:[state.gdp],budget:[1],D:[1],approval:[50],debtRatio:[0.5],ready:[0.5],treasury:[state.treasury],spend:[{}],score:[1]};
+  if(!state.events) state.events = [];
   applyTheme();
   ui.openApp('mindefesa');
   renderMenubar();
@@ -2975,11 +3143,20 @@ window.addEventListener('blur',()=>{
 /* ---------- atalhos de teclado ---------- */
 document.addEventListener('keydown', e=>{
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  if(e.key==='Escape'&&document.getElementById('modal-overlay')?.classList.contains('open')){const root=document.getElementById('modal-overlay');root.classList.remove('open');root.innerHTML='';return;}
+  if(e.key==='Escape'){
+    if(document.getElementById('modal-overlay')?.classList.contains('open')){const root=document.getElementById('modal-overlay');root.classList.remove('open');root.innerHTML='';return;}
+    if(document.querySelector('.dropdown.open')){document.querySelectorAll('.dropdown').forEach(d=>d.remove());return;}
+    if(ui.cinema){ ACTIONS.toggleCinema(); return; }
+    return;
+  }
   if(e.key===' ' && !typing){ e.preventDefault(); ACTIONS.togglePause(); }
   else if(e.key==='ArrowRight' && !typing){ e.preventDefault(); ACTIONS.stepMonth(); }
   else if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); ACTIONS.save(); }
-  else if(e.key==='Escape'){ document.querySelectorAll('.dropdown').forEach(d=>d.remove()); }
+  else if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='n'){ e.preventDefault(); ACTIONS.newGame(); }
+});
+/* inputs em digitação: ao perder o foco, executa o repaint adiado pelo renderWindow */
+document.addEventListener('focusout', e=>{
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) setTimeout(()=>ui.flushPendingRepaint(), 0);
 });
 init();
 
